@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antigravity FM - Tune In</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Unique Vinyl styling for Listener Page */
+    .vinyl-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 2rem 0;
+      position: relative;
+    }
+    
+    .vinyl-record {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #09090e 30%, #1a1a24 35%, #0d0d12 40%, #292936 45%, #0f0f15 50%, #2f2f3d 60%, #15151b 70%);
+      border: 5px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 242, 254, 0.1);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.5s ease;
+    }
+    
+    .vinyl-record.playing {
+      animation: rotateVinyl 4s linear infinite;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 242, 254, 0.3), 0 0 50px rgba(255, 0, 127, 0.15);
+    }
+    
+    @keyframes rotateVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .vinyl-center {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+    
+    .vinyl-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--bg-primary);
+    }
+    
+    /* Play/Pause Button */
+    .play-btn-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      border: none;
+      color: #fff;
+      font-size: 2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--cyan-glow);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 10;
+    }
+    
+    .play-btn-circle:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 25px var(--accent-cyan), 0 0 40px rgba(121, 40, 202, 0.4);
+    }
+    
+    .play-btn-circle:active {
+      transform: scale(0.95);
+    }
+    
+    .play-btn-circle.playing {
+      background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+      box-shadow: var(--pink-glow);
+    }
+    
+    .play-btn-circle.playing:hover {
+      box-shadow: 0 0 25px var(--accent-pink), 0 0 40px rgba(121, 40, 202, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span class="logo-icon">📻</span>
+      <span>Antigravity FM</span>
+    </div>
+    <div style="display: flex; gap: 1rem; align-items: center;">
+      <div id="listener-counter" class="status-badge">
+        👥 <span>0 Listeners</span>
+      </div>
+      <div id="stream-status" class="status-badge">
+        <span class="status-dot"></span>
+        <span id="status-text">OFFLINE</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- Left Column: Audio Station -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <section class="glass-card" style="display: flex; flex-direction: column; align-items: center; text-align: center; padding: 2.5rem 1.5rem;">
+        <div style="width: 100%; text-align: left; margin-bottom: 0.5rem;">
+          <h2 style="border: none; margin: 0;">On Air Broadcast</h2>
+        </div>
+        
+        <!-- Now Playing Metadata Widget -->
+        <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); padding: 0.75rem 1.5rem; border-radius: 50px; width: 100%; max-width: 400px; margin-bottom: 1.5rem;">
+          <div style="font-size: 0.75rem; color: var(--accent-pink); font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Now Playing</div>
+          <div id="now-playing-title" style="font-weight: 700; font-size: 1.1rem; margin-top: 0.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Stream Offline</div>
+        </div>
+
+        <!-- Vinyl Record Disk Visual -->
+        <div class="vinyl-container">
+          <div class="vinyl-record" id="vinyl">
+            <div class="vinyl-center">
+              <div class="vinyl-dot"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Play Button -->
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 1.5rem; width: 100%; max-width: 300px;">
+          <button id="btn-play" class="play-btn-circle" title="Tune In">
+            ▶
+          </button>
+          
+          <!-- Volume Control -->
+          <div style="display: flex; align-items: center; gap: 0.75rem; width: 100%;">
+            <span style="font-size: 1.1rem;">🔈</span>
+            <input type="range" id="volume-control" min="0" max="1" step="0.05" value="0.7" style="flex: 1; accent-color: var(--accent-cyan); height: 6px; border-radius: 3px; cursor: pointer;">
+            <span style="font-size: 1.1rem;">🔊</span>
+          </div>
+        </div>
+
+        <!-- Visualizer Section -->
+        <div style="width: 100%; margin-top: 2rem; text-align: left;">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">Real-time Frequency Spectrum</span>
+          <canvas id="visualizer" class="visualizer-canvas" style="height: 100px; margin-top: 0.5rem;"></canvas>
+        </div>
+      </section>
+
+      <!-- Emoji Reactions Widget -->
+      <section class="glass-card">
+        <h2>Send a Live Reaction</h2>
+        <div class="reaction-buttons">
+          <button class="btn-react" data-emoji="❤️">❤️</button>
+          <button class="btn-react" data-emoji="🔥">🔥</button>
+          <button class="btn-react" data-emoji="👍">👍</button>
+          <button class="btn-react" data-emoji="👏">👏</button>
+          <button class="btn-react" data-emoji="🎉">🎉</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Interactive Chat -->
+    <div>
+      <section class="glass-card" style="height: 100%;">
+        <h2>Studio Chatroom</h2>
+        <div class="chat-container">
+          
+          <!-- Nickname joining container -->
+          <div class="chat-join-form" id="chat-join-form">
+            <span style="font-size: 1.8rem; margin-bottom: 0.5rem;">💬</span>
+            <p style="font-size: 0.95rem; color: var(--text-muted); text-align: center; width: 80%;">
+              Join the discussion room and talk with the host and other listeners.
+            </p>
+            <input type="text" id="nickname-input" class="chat-join-input" placeholder="Enter a Nickname" maxlength="15">
+            <button id="btn-join-chat" class="btn btn-primary" style="width: 80%; max-width: 250px;">Join Chat</button>
+          </div>
+
+          <!-- Messages and input form (hidden initially) -->
+          <div id="chat-active-panel" style="display: none; height: 100%; flex-direction: column; flex: 1;">
+            <div class="chat-messages" id="chat-messages" style="flex: 1;">
+              <!-- Messages -->
+            </div>
+            <div class="chat-input-area">
+              <input type="text" id="chat-input" class="chat-input" placeholder="Say something...">
+              <button id="btn-chat-send" class="btn btn-primary" style="padding: 0.75rem 1.2rem;">Send</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="reactions-track">
+    <!-- Floating emojis -->
+  </div>
+
+  <audio id="audio-stream" style="display: none;"></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>

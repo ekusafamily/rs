@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Broadcaster Studio - Admin Console</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span class="logo-icon">🎙️</span>
+      <span>Antigravity Studio</span>
+    </div>
+    <div style="display: flex; gap: 1rem; align-items: center;">
+      <div id="listener-counter" class="status-badge">
+        👥 <span>0 Listeners</span>
+      </div>
+      <div id="stream-status" class="status-badge">
+        <span class="status-dot"></span>
+        <span id="status-text">OFFLINE</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- Left Column: Master Console & Mixer -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <!-- Stream Control Card -->
+      <section class="glass-card">
+        <h2>Broadcast Control</h2>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem; align-items: center;">
+          <button id="btn-broadcast-toggle" class="btn btn-primary" style="flex: 1;">
+            🟢 Start Broadcast
+          </button>
+          <div style="flex: 1; font-size: 0.9rem; color: var(--text-muted);">
+            Status: <span id="studio-log" style="color: var(--accent-cyan); font-weight: bold;">Ready</span>
+          </div>
+        </div>
+
+        <!-- Output Visualizer -->
+        <div style="margin-top: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+            <span>Output Audio Monitor</span>
+            <span id="vu-level">L/R Mix</span>
+          </div>
+          <canvas id="visualizer" class="visualizer-canvas"></canvas>
+        </div>
+      </section>
+
+      <!-- Mixer Card -->
+      <section class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2>Studio Mixer Console</h2>
+          <button id="btn-talkover" class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-color: rgba(0, 242, 254, 0.3);">
+            🗣️ Talkover (Duck Music)
+          </button>
+        </div>
+
+        <div class="mixer-board">
+          <!-- Mic Channel -->
+          <div class="fader-channel">
+            <span class="fader-title">🎤 Microphone</span>
+            <div class="fader-track-container">
+              <input type="range" id="mic-gain" min="0" max="1.5" step="0.05" value="0.8">
+            </div>
+            <span id="mic-gain-val" class="fader-value">80%</span>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%;">
+              <select id="mic-select" class="chat-input" style="padding: 0.3rem 0.5rem; font-size: 0.8rem; border-radius: 6px;">
+                <option value="">Default Mic</option>
+              </select>
+              <button id="btn-mic-mute" class="btn" style="padding: 0.4rem; font-size: 0.85rem; border-radius: 6px; width: 100%;">
+                Mute Mic
+              </button>
+            </div>
+          </div>
+
+          <!-- Music Channel -->
+          <div class="fader-channel">
+            <span class="fader-title">🎵 Music deck</span>
+            <div class="fader-track-container">
+              <input type="range" id="music-gain" min="0" max="1.0" step="0.05" value="0.5">
+            </div>
+            <span id="music-gain-val" class="fader-value">50%</span>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%;">
+              <div style="display: flex; justify-content: space-around; gap: 0.25rem;">
+                <button id="btn-music-play" class="btn" style="padding: 0.4rem; font-size: 0.85rem; border-radius: 6px; flex: 1;">▶ Play</button>
+                <button id="btn-music-pause" class="btn" style="padding: 0.4rem; font-size: 0.85rem; border-radius: 6px; flex: 1;">⏸ Pause</button>
+              </div>
+              <!-- Music Monitor Toggle -->
+              <button id="btn-music-monitor" class="btn" style="padding: 0.4rem; font-size: 0.85rem; border-radius: 6px; width: 100%; border-color: var(--accent-cyan); color: var(--accent-cyan);">
+                🔊 Local Monitor On
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Media Assets & Chat -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <!-- Playlist Management Card -->
+      <section class="glass-card">
+        <h2>Playlist Manager</h2>
+        <div class="playlist-container">
+          <div class="file-dropzone" id="dropzone">
+            <p>📁 Drag & drop audio files here</p>
+            <p style="font-size: 0.75rem; margin-top: 0.25rem;">or click to upload from computer</p>
+            <input type="file" id="file-input" class="file-input" accept="audio/*" multiple>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted);">
+            <span>Tracks Loaded</span>
+            <span id="track-count">0 songs</span>
+          </div>
+          <ul class="song-list" id="playlist">
+            <!-- Dynamically populated songs -->
+            <li class="song-item" style="color: var(--text-muted); text-align: center; justify-content: center; cursor: default;">
+              No songs loaded yet.
+            </li>
+          </ul>
+          
+          <div id="now-playing-panel" style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 0.75rem; border: 1px solid var(--border-color); display: none;">
+            <div style="font-size: 0.75rem; color: var(--accent-pink); font-weight: bold; text-transform: uppercase;">Now Broadcasting</div>
+            <div id="admin-now-playing-title" style="font-weight: 500; font-size: 0.9rem; margin-top: 0.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">None</div>
+            <div id="song-progress-container" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted);">
+              <span id="song-time-cur">00:00</span>
+              <div style="flex: 1; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; position: relative; overflow: hidden; cursor: pointer;" id="song-progress-bar">
+                <div style="width: 0%; height: 100%; background: var(--accent-cyan);" id="song-progress-fill"></div>
+              </div>
+              <span id="song-time-dur">00:00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Host Chat / Feedback Card -->
+      <section class="glass-card">
+        <h2>Live Listener Feed</h2>
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages">
+            <!-- Messages render here -->
+          </div>
+          <div class="chat-input-area">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Broadcasting a text message...">
+            <button id="btn-chat-send" class="btn btn-primary" style="padding: 0.75rem 1.2rem;">Send</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="reactions-track">
+    <!-- Floating reactions render here -->
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

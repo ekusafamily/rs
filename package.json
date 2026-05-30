@@ -1,0 +1,13 @@
+{
+  "name": "radio-server",
+  "version": "1.0.0",
+  "description": "Real-time Node.js Radio Server with Admin Studio, streaming, chat, and reactions.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "ws": "^8.18.0"
+  }
+}
